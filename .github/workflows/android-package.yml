@@ -13,7 +13,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: foss-debug-apk, path: 'app/build/outputs/apk/foss/debug/*.apk', if-no-files-found: error}
   release:
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions: {contents: write}
     steps:
@@ -27,6 +27,6 @@ jobs:
       - run: 'for apk in app/build/outputs/apk/foss/release/*.apk; do "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)" verify "$apk" || exit 1; done'
       - {uses: actions/upload-artifact@v4, with: {name: foss-release-apk, path: 'app/build/outputs/apk/foss/release/*.apk', if-no-files-found: error}}
       - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && github.event_name == 'push')
         env: {GH_TOKEN: '${{ github.token }}'}
-        run: gh release create "$GITHUB_REF_NAME" app/build/outputs/apk/foss/release/*.apk --generate-notes
+        run: if [ "$GITHUB_REF_TYPE" = "tag" ]; then TAG="$GITHUB_REF_NAME"; else TAG="auto-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"; fi; gh release create "$TAG" app/build/outputs/apk/foss/release/*.apk --target "$GITHUB_SHA" --generate-notes
