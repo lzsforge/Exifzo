@@ -456,6 +456,7 @@ class MainActivity : SimpleActivity(), DirectoryOperationsListener {
                     config.useRecycleBin && !config.showRecycleBinAtFolders
                 findItem(R.id.more_apps_from_us).isVisible =
                     resources.getBoolean(org.fossify.commons.R.bool.is_google_play_build)
+                findItem(R.id.metadata_tools)?.isVisible = config.showMetadataTools
             }
         }
 
@@ -497,6 +498,7 @@ class MainActivity : SimpleActivity(), DirectoryOperationsListener {
             when (menuItem.itemId) {
                 R.id.sort -> showSortingDialog()
                 R.id.filter -> showFilterMediaDialog()
+                R.id.metadata_tools -> startActivity(Intent(this, org.fossify.gallery.metadata.ui.MetadataToolsActivity::class.java))
                 R.id.open_camera -> launchCamera()
                 R.id.show_all -> showAllMedia()
                 R.id.change_view_type -> changeViewType()

@@ -233,8 +233,27 @@ const val BOTTOM_ACTION_SET_AS = 2048
 const val BOTTOM_ACTION_COPY = 4096
 const val BOTTOM_ACTION_MOVE = 8192
 const val BOTTOM_ACTION_RESIZE = 16384
+const val BOTTOM_ACTION_METADATA = 32768
 
-const val DEFAULT_BOTTOM_ACTIONS = BOTTOM_ACTION_TOGGLE_FAVORITE or BOTTOM_ACTION_EDIT or BOTTOM_ACTION_SHARE or BOTTOM_ACTION_DELETE
+const val DEFAULT_BOTTOM_ACTIONS = BOTTOM_ACTION_TOGGLE_FAVORITE or BOTTOM_ACTION_EDIT or BOTTOM_ACTION_METADATA or BOTTOM_ACTION_SHARE or BOTTOM_ACTION_DELETE
+
+// MetaGallery metadata settings keys
+const val META_SHOW_TOOLS_ENTRY = "meta_show_tools_entry"
+const val META_BACKUP_MODE = "meta_backup_mode"
+const val META_KEEP_MTIME_NON_TIME = "meta_keep_mtime_non_time"
+const val META_ENABLE_ONLINE_MAP = "meta_enable_online_map"
+const val META_LAST_EDIT_TAB = "meta_last_edit_tab"
+const val META_LAST_VIDEO_PRESET = "meta_last_video_preset"
+const val META_CUSTOM_FILENAME_REGEX = "meta_custom_filename_regex"
+const val META_SWIPE_UP_INFO = "meta_swipe_up_info"
+const val META_TAP_PROPERTY_EDIT = "meta_tap_property_edit"
+const val META_BACKUP_RETENTION_DAYS = "meta_backup_retention_days"
+const val META_BACKUP_MAX_MB = "meta_backup_max_mb"
+const val META_PREFER_XMP_SIDECAR_RAW = "meta_prefer_xmp_sidecar_raw"
+
+const val BACKUP_MODE_METADATA_ONLY = 0
+const val BACKUP_MODE_FULL_FILE = 1
+const val BACKUP_MODE_SAVE_COPY = 2
 
 // aspect ratios used at the editor for cropping
 const val ASPECT_RATIO_FREE = 0

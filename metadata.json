@@ -1,0 +1,8 @@
+{
+  "name": "MetaGallery",
+  "description": "元相册 (MetaGallery) — 轻量化、高性能、纯本地运行的专业照片与视频元数据编辑相册。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

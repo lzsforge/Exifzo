@@ -24,6 +24,11 @@
         android:title="@string/filter_media"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/metadata_tools"
+        android:icon="@drawable/ic_metadata_tools_vector"
+        android:title="@string/meta_tools"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/change_view_type"
         android:showAsAction="never"
         android:title="@string/change_view_type"

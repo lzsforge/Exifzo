@@ -29,8 +29,11 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
 import androidx.core.graphics.drawable.toDrawable
 import androidx.exifinterface.media.ExifInterface
+import androidx.lifecycle.lifecycleScope
 import androidx.print.PrintHelper
 import androidx.viewpager.widget.ViewPager
+import kotlinx.coroutines.launch
+import org.fossify.gallery.helpers.BOTTOM_ACTION_METADATA
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -291,6 +294,7 @@ class ViewPagerActivity : BaseViewerActivity(), ViewPager.OnPageChangeListener, 
                 findItem(R.id.menu_show_on_map).isVisible = visibleBottomActions and BOTTOM_ACTION_SHOW_ON_MAP == 0
                 findItem(R.id.menu_slideshow).isVisible = visibleBottomActions and BOTTOM_ACTION_SLIDESHOW == 0
                 findItem(R.id.menu_properties).isVisible = visibleBottomActions and BOTTOM_ACTION_PROPERTIES == 0
+                findItem(R.id.menu_edit_metadata)?.isVisible = visibleBottomActions and BOTTOM_ACTION_METADATA == 0
                 findItem(R.id.menu_delete).isVisible = visibleBottomActions and BOTTOM_ACTION_DELETE == 0
                 findItem(R.id.menu_share).isVisible = visibleBottomActions and BOTTOM_ACTION_SHARE == 0
                 findItem(R.id.menu_edit).isVisible = visibleBottomActions and BOTTOM_ACTION_EDIT == 0 && !currentMedium.isSVG()
@@ -360,6 +364,13 @@ class ViewPagerActivity : BaseViewerActivity(), ViewPager.OnPageChangeListener, 
                 R.id.menu_print -> printFile()
                 R.id.menu_edit -> openEditor(getCurrentPath())
                 R.id.menu_properties -> showProperties()
+                R.id.menu_view_metadata -> showMetadataViewer()
+                R.id.menu_edit_metadata -> openMetadataEditor()
+                R.id.menu_smart_fix_metadata -> org.fossify.gallery.metadata.ui.MetadataUiKit.showSmartTimeFixDialog(this, lifecycleScope, getCurrentPath()) { refreshViewPager() }
+                R.id.menu_copy_metadata -> copyCurrentMetadata()
+                R.id.menu_paste_metadata -> org.fossify.gallery.metadata.ui.MetadataUiKit.showPasteMetadataDialog(this, lifecycleScope, getCurrentPath()) { refreshViewPager() }
+                R.id.menu_clean_metadata -> org.fossify.gallery.metadata.ui.MetadataUiKit.showPrivacyCleanDialog(this, lifecycleScope, getCurrentPath(), false) { refreshViewPager() }
+                R.id.menu_share_clean_copy -> org.fossify.gallery.metadata.ui.MetadataUiKit.showPrivacyCleanDialog(this, lifecycleScope, getCurrentPath(), true)
                 R.id.menu_show_on_map -> showFileOnMap(getCurrentPath())
                 R.id.menu_rotate_right -> rotateImage(90)
                 R.id.menu_rotate_left -> rotateImage(-90)
@@ -1049,6 +1060,74 @@ class ViewPagerActivity : BaseViewerActivity(), ViewPager.OnPageChangeListener, 
         binding.bottomActions.bottomResize.setOnClickListener {
             resizeImage()
         }
+
+        binding.bottomActions.bottomMetadata.applyColorFilter(Color.WHITE)
+        binding.bottomActions.bottomMetadata.beVisibleIf(visibleBottomActions and BOTTOM_ACTION_METADATA != 0)
+        binding.bottomActions.bottomMetadata.setOnClickListener {
+            openMetadataEditor()
+        }
+        binding.bottomActions.bottomMetadata.setOnLongClickListener {
+            showMetadataQuickActionsMenu()
+            true
+        }
+    }
+
+    private fun showMetadataViewer() {
+        val path = getCurrentPath()
+        if (path.isEmpty()) return
+        val allPaths = ArrayList(mMediaFiles.map { it.path })
+        val idx = allPaths.indexOf(path).coerceAtLeast(0)
+        org.fossify.gallery.metadata.ui.MetadataViewerDialog.show(this, lifecycleScope, path, allPaths, idx) {
+            refreshViewPager()
+        }
+    }
+
+    private fun openMetadataEditor() {
+        val path = getCurrentPath()
+        if (path.isEmpty()) return
+        val allPaths = ArrayList(mMediaFiles.map { it.path })
+        val idx = allPaths.indexOf(path).coerceAtLeast(0)
+        val intent = Intent(this, org.fossify.gallery.metadata.ui.MetadataEditorActivity::class.java).apply {
+            putExtra(org.fossify.gallery.metadata.ui.MetadataEditorActivity.EXTRA_MEDIA_PATH, path)
+            putStringArrayListExtra(org.fossify.gallery.metadata.ui.MetadataEditorActivity.EXTRA_ALL_PATHS, allPaths)
+            putExtra(org.fossify.gallery.metadata.ui.MetadataEditorActivity.EXTRA_START_INDEX, idx)
+        }
+        startActivity(intent)
+    }
+
+    private fun copyCurrentMetadata() {
+        val path = getCurrentPath()
+        if (path.isEmpty()) return
+        lifecycleScope.launch {
+            val meta = org.fossify.gallery.metadata.core.MetadataManager.getInstance(this@ViewPagerActivity).readMetadata(path)
+            org.fossify.gallery.metadata.ui.MetadataUiKit.showCopyMetadataDialog(this@ViewPagerActivity, meta)
+        }
+    }
+
+    private fun showMetadataQuickActionsMenu() {
+        val items = arrayOf(
+            getString(R.string.meta_view_metadata),
+            getString(R.string.meta_edit_metadata),
+            getString(R.string.meta_smart_fix),
+            getString(R.string.meta_copy_metadata),
+            getString(R.string.meta_paste_metadata),
+            getString(R.string.meta_clear_metadata),
+            getString(R.string.meta_share_clean_copy)
+        )
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.meta_edit_info_short)
+            .setItems(items) { _, which ->
+                when (which) {
+                    0 -> showMetadataViewer()
+                    1 -> openMetadataEditor()
+                    2 -> org.fossify.gallery.metadata.ui.MetadataUiKit.showSmartTimeFixDialog(this, lifecycleScope, getCurrentPath()) { refreshViewPager() }
+                    3 -> copyCurrentMetadata()
+                    4 -> org.fossify.gallery.metadata.ui.MetadataUiKit.showPasteMetadataDialog(this, lifecycleScope, getCurrentPath()) { refreshViewPager() }
+                    5 -> org.fossify.gallery.metadata.ui.MetadataUiKit.showPrivacyCleanDialog(this, lifecycleScope, getCurrentPath(), false) { refreshViewPager() }
+                    6 -> org.fossify.gallery.metadata.ui.MetadataUiKit.showPrivacyCleanDialog(this, lifecycleScope, getCurrentPath(), true)
+                }
+            }
+            .show()
     }
 
     private fun updateBottomActionIcons(medium: Medium?) {

@@ -12,8 +12,12 @@ androidx-print = "1.1.0"
 androidx-swiperefreshlayout = "1.2.0"
 androidx-constraintlayout = "2.2.2"
 androidx-documentfile = "1.1.0"
+androidx-exifinterface = "1.4.1"
 #exif
 exif = "1.0.1"
+#Testing
+junit = "4.13.2"
+org-json = "20240303"
 #Room
 room = "2.8.5"
 #Fossify
@@ -50,8 +54,12 @@ androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefre
 androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "androidx-constraintlayout" }
 androidx-print = { module = "androidx.print:print", version.ref = "androidx-print" }
 androidx-documentfile = { module = "androidx.documentfile:documentfile", version.ref = "androidx-documentfile" }
+androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "androidx-exifinterface" }
 #exif
 exif = { module = "it.sephiroth.android.exif:library", version.ref = "exif" }
+#Testing
+junit = { module = "junit:junit", version.ref = "junit" }
+org-json = { module = "org.json:json", version.ref = "org-json" }
 #Room
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meta_tools">Metadata Tools</string>
+    <string name="meta_view_metadata">View Metadata</string>
+    <string name="meta_edit_metadata">Edit Metadata</string>
+    <string name="meta_edit_info_short">Edit Info</string>
+    <string name="meta_smart_fix">Smart Time Fix</string>
+    <string name="meta_copy_metadata">Copy Metadata</string>
+    <string name="meta_paste_metadata">Paste Metadata</string>
+    <string name="meta_clear_metadata">Clean Metadata</string>
+    <string name="meta_share_clean_copy">Share Clean Copy</string>
+
+    <string name="meta_batch_menu">Batch Metadata</string>
+    <string name="meta_batch_edit">Batch Edit Metadata</string>
+    <string name="meta_batch_edit_time">Batch Edit Time</string>
+    <string name="meta_batch_time_offset">Batch Time Shift</string>
+    <string name="meta_batch_edit_location">Batch Edit Location</string>
+    <string name="meta_batch_edit_device">Batch Edit Device</string>
+    <string name="meta_batch_apply_template">Batch Apply Template</string>
+    <string name="meta_batch_sync_file_time">Batch Sync File Time</string>
+    <string name="meta_batch_smart_fix">Batch Smart Fix</string>
+    <string name="meta_batch_clear_fields">Batch Clean Fields</string>
+
+    <string name="meta_settings_section">Metadata &amp; Time</string>
+    <string name="meta_setting_show_tools">Show Metadata Tools entry</string>
+    <string name="meta_setting_backup_mode">Backup mode before editing</string>
+    <string name="meta_backup_mode_meta_only">Backup metadata snapshot only (recommended)</string>
+    <string name="meta_backup_mode_full_file">Backup full original file</string>
+    <string name="meta_backup_mode_save_copy">Never overwrite original (save copy)</string>
+    <string name="meta_setting_keep_mtime">Keep file modified time on non-time edits</string>
+    <string name="meta_setting_online_map">Allow online OSM map tiles &amp; geocoding</string>
+</resources>

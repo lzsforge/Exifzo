@@ -19,6 +19,16 @@
         android:title="@string/edit"
         app:showAsAction="always" />
     <item
+        android:id="@+id/menu_view_metadata"
+        android:icon="@drawable/ic_metadata_tools_vector"
+        android:title="@string/meta_view_metadata"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_edit_metadata"
+        android:icon="@drawable/ic_metadata_edit_vector"
+        android:title="@string/meta_edit_metadata"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/menu_set_as"
         android:icon="@drawable/ic_set_as_vector"
         android:title="@string/set_as"

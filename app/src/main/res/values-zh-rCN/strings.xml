@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_launcher_name">图库</string>
+    <string name="app_name">元相册</string>
+    <string name="app_launcher_name">元相册</string>
     <string name="edit">编辑</string>
     <string name="open_camera">打开相机</string>
     <string name="hidden">(隐藏)</string>

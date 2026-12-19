@@ -9,7 +9,9 @@ import android.provider.MediaStore
 import android.text.Html
 import android.view.View
 import androidx.core.graphics.drawable.toDrawable
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.AppBarLayout
+import org.fossify.gallery.helpers.BOTTOM_ACTION_METADATA
 import org.fossify.commons.dialogs.PropertiesDialog
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
@@ -131,6 +133,9 @@ open class PhotoVideoActivity : BaseViewerActivity(), ViewPagerFragment.Fragment
             findItem(R.id.menu_set_as).isVisible = mMedium?.isImage() == true && visibleBottomActions and BOTTOM_ACTION_SET_AS == 0
             findItem(R.id.menu_edit).isVisible = mMedium?.isImage() == true && mUri?.scheme == "file" && visibleBottomActions and BOTTOM_ACTION_EDIT == 0
             findItem(R.id.menu_properties).isVisible = mUri?.scheme == "file" && visibleBottomActions and BOTTOM_ACTION_PROPERTIES == 0
+            val hasFilePath = resolveLocalFilePath() != null
+            findItem(R.id.menu_view_metadata)?.isVisible = hasFilePath
+            findItem(R.id.menu_edit_metadata)?.isVisible = hasFilePath && visibleBottomActions and BOTTOM_ACTION_METADATA == 0
             findItem(R.id.menu_share).isVisible = visibleBottomActions and BOTTOM_ACTION_SHARE == 0
             findItem(R.id.menu_show_on_map).isVisible = visibleBottomActions and BOTTOM_ACTION_SHOW_ON_MAP == 0
         }
@@ -155,6 +160,14 @@ open class PhotoVideoActivity : BaseViewerActivity(), ViewPagerFragment.Fragment
                 R.id.menu_share -> sharePath(mUri!!.toString())
                 R.id.menu_edit -> openEditor(mUri!!.toString())
                 R.id.menu_properties -> showProperties()
+                R.id.menu_view_metadata -> resolveLocalFilePath()?.let {
+                    org.fossify.gallery.metadata.ui.MetadataViewerDialog.show(this, lifecycleScope, it)
+                }
+                R.id.menu_edit_metadata -> resolveLocalFilePath()?.let {
+                    startActivity(Intent(this, org.fossify.gallery.metadata.ui.MetadataEditorActivity::class.java).apply {
+                        putExtra(org.fossify.gallery.metadata.ui.MetadataEditorActivity.EXTRA_MEDIA_PATH, it)
+                    })
+                }
                 R.id.menu_show_on_map -> showFileOnMap(mUri!!.toString())
                 else -> return@setOnMenuItemClickListener false
             }
@@ -408,6 +421,23 @@ open class PhotoVideoActivity : BaseViewerActivity(), ViewPagerFragment.Fragment
         binding.bottomActions.bottomShowOnMap.setOnClickListener {
             showFileOnMap(mUri!!.toString())
         }
+
+        val localPath = resolveLocalFilePath()
+        binding.bottomActions.bottomMetadata.beVisibleIf(visibleBottomActions and BOTTOM_ACTION_METADATA != 0 && localPath != null)
+        binding.bottomActions.bottomMetadata.setOnClickListener {
+            resolveLocalFilePath()?.let { path ->
+                startActivity(Intent(this, org.fossify.gallery.metadata.ui.MetadataEditorActivity::class.java).apply {
+                    putExtra(org.fossify.gallery.metadata.ui.MetadataEditorActivity.EXTRA_MEDIA_PATH, path)
+                })
+            }
+        }
+    }
+
+    private fun resolveLocalFilePath(): String? {
+        val fromMedium = mMedium?.path?.takeIf { it.isNotBlank() && java.io.File(it).exists() }
+        if (fromMedium != null) return fromMedium
+        val fromUri = mUri?.let { if (it.scheme == "file") it.path else getRealPathFromURI(it) }
+        return fromUri?.takeIf { it.isNotBlank() && java.io.File(it).exists() }
     }
 
     override fun fragmentClicked() {

@@ -190,6 +190,7 @@ class MediaAdapter(
             findItem(R.id.cab_rename).isVisible = !isInRecycleBin
             findItem(R.id.cab_add_to_favorites).isVisible = !isInRecycleBin
             findItem(R.id.cab_fix_date_taken).isVisible = !isInRecycleBin
+            findItem(R.id.cab_batch_metadata)?.isVisible = !isInRecycleBin
             findItem(R.id.cab_move_to).isVisible = !isInRecycleBin
             findItem(R.id.cab_open_with).isVisible = isOneItemSelected
             findItem(R.id.cab_edit).isVisible = isOneItemSelected
@@ -229,10 +230,30 @@ class MediaAdapter(
             R.id.cab_select_all -> selectAll()
             R.id.cab_open_with -> openPath()
             R.id.cab_fix_date_taken -> fixDateTaken()
+            R.id.cab_meta_batch_edit -> launchBatchMetadata(org.fossify.gallery.metadata.batch.BatchOperationMode.UNIFIED_TIME)
+            R.id.cab_meta_batch_edit_time -> launchBatchMetadata(org.fossify.gallery.metadata.batch.BatchOperationMode.UNIFIED_TIME)
+            R.id.cab_meta_batch_time_offset -> launchBatchMetadata(org.fossify.gallery.metadata.batch.BatchOperationMode.TIME_OFFSET)
+            R.id.cab_meta_batch_edit_location -> launchBatchMetadata(org.fossify.gallery.metadata.batch.BatchOperationMode.SET_LOCATION)
+            R.id.cab_meta_batch_edit_device -> launchBatchMetadata(org.fossify.gallery.metadata.batch.BatchOperationMode.SET_DEVICE)
+            R.id.cab_meta_batch_apply_template -> launchBatchMetadata(org.fossify.gallery.metadata.batch.BatchOperationMode.APPLY_METADATA_TEMPLATE)
+            R.id.cab_meta_batch_sync_file_time -> launchBatchMetadata(org.fossify.gallery.metadata.batch.BatchOperationMode.SYNC_FILE_TIME_FROM_META)
+            R.id.cab_meta_batch_smart_fix -> launchBatchMetadata(org.fossify.gallery.metadata.batch.BatchOperationMode.SMART_FIX_FROM_FILENAME)
+            R.id.cab_meta_batch_clear_fields -> launchBatchMetadata(org.fossify.gallery.metadata.batch.BatchOperationMode.PRIVACY_CLEAN)
             R.id.cab_set_as -> setAs()
             R.id.cab_resize -> resize()
             R.id.cab_delete -> checkDeleteConfirmation()
         }
+    }
+
+    private fun launchBatchMetadata(mode: org.fossify.gallery.metadata.batch.BatchOperationMode) {
+        val paths = ArrayList(getSelectedItems().map { it.path })
+        if (paths.isEmpty()) return
+        val intent = android.content.Intent(activity, org.fossify.gallery.metadata.ui.BatchMetadataActivity::class.java).apply {
+            putStringArrayListExtra(org.fossify.gallery.metadata.ui.BatchMetadataActivity.EXTRA_PATHS, paths)
+            putExtra(org.fossify.gallery.metadata.ui.BatchMetadataActivity.EXTRA_INITIAL_MODE, mode.name)
+        }
+        activity.startActivity(intent)
+        finishActMode()
     }
 
     override fun getSelectableItemCount() = media.filter { it is Medium }.size

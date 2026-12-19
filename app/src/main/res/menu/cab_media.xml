@@ -113,6 +113,41 @@
         android:title="@string/fix_date_taken"
         app:showAsAction="never" />
     <item
+        android:id="@+id/cab_batch_metadata"
+        android:icon="@drawable/ic_metadata_edit_vector"
+        android:title="@string/meta_batch_menu"
+        app:showAsAction="never">
+        <menu>
+            <item
+                android:id="@+id/cab_meta_batch_edit"
+                android:title="@string/meta_batch_edit" />
+            <item
+                android:id="@+id/cab_meta_batch_edit_time"
+                android:title="@string/meta_batch_edit_time" />
+            <item
+                android:id="@+id/cab_meta_batch_time_offset"
+                android:title="@string/meta_batch_time_offset" />
+            <item
+                android:id="@+id/cab_meta_batch_edit_location"
+                android:title="@string/meta_batch_edit_location" />
+            <item
+                android:id="@+id/cab_meta_batch_edit_device"
+                android:title="@string/meta_batch_edit_device" />
+            <item
+                android:id="@+id/cab_meta_batch_apply_template"
+                android:title="@string/meta_batch_apply_template" />
+            <item
+                android:id="@+id/cab_meta_batch_sync_file_time"
+                android:title="@string/meta_batch_sync_file_time" />
+            <item
+                android:id="@+id/cab_meta_batch_smart_fix"
+                android:title="@string/meta_batch_smart_fix" />
+            <item
+                android:id="@+id/cab_meta_batch_clear_fields"
+                android:title="@string/meta_batch_clear_fields" />
+        </menu>
+    </item>
+    <item
         android:id="@+id/cab_select_all"
         android:icon="@drawable/ic_select_all_vector"
         android:title="@string/select_all"

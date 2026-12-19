@@ -602,4 +602,52 @@ class Config(context: Context) : BaseConfig(context) {
     var showPermissionRationale: Boolean
         get() = prefs.getBoolean(SHOW_PERMISSION_RATIONALE, false)
         set(showPermissionRationale) = prefs.edit().putBoolean(SHOW_PERMISSION_RATIONALE, showPermissionRationale).apply()
+
+    var showMetadataTools: Boolean
+        get() = prefs.getBoolean(META_SHOW_TOOLS_ENTRY, true)
+        set(value) = prefs.edit().putBoolean(META_SHOW_TOOLS_ENTRY, value).apply()
+
+    var metadataBackupMode: Int
+        get() = prefs.getInt(META_BACKUP_MODE, BACKUP_MODE_METADATA_ONLY)
+        set(value) = prefs.edit().putInt(META_BACKUP_MODE, value).apply()
+
+    var keepMtimeOnNonTimeEdit: Boolean
+        get() = prefs.getBoolean(META_KEEP_MTIME_NON_TIME, true)
+        set(value) = prefs.edit().putBoolean(META_KEEP_MTIME_NON_TIME, value).apply()
+
+    var enableOnlineMap: Boolean
+        get() = prefs.getBoolean(META_ENABLE_ONLINE_MAP, false)
+        set(value) = prefs.edit().putBoolean(META_ENABLE_ONLINE_MAP, value).apply()
+
+    var lastMetadataEditTab: Int
+        get() = prefs.getInt(META_LAST_EDIT_TAB, 0)
+        set(value) = prefs.edit().putInt(META_LAST_EDIT_TAB, value).apply()
+
+    var lastVideoSyncPreset: Int
+        get() = prefs.getInt(META_LAST_VIDEO_PRESET, 0)
+        set(value) = prefs.edit().putInt(META_LAST_VIDEO_PRESET, value).apply()
+
+    var customFilenameRegex: String
+        get() = prefs.getString(META_CUSTOM_FILENAME_REGEX, "") ?: ""
+        set(value) = prefs.edit().putString(META_CUSTOM_FILENAME_REGEX, value).apply()
+
+    var swipeUpForMetadata: Boolean
+        get() = prefs.getBoolean(META_SWIPE_UP_INFO, true)
+        set(value) = prefs.edit().putBoolean(META_SWIPE_UP_INFO, value).apply()
+
+    var tapPropertyToEdit: Boolean
+        get() = prefs.getBoolean(META_TAP_PROPERTY_EDIT, true)
+        set(value) = prefs.edit().putBoolean(META_TAP_PROPERTY_EDIT, value).apply()
+
+    var metadataBackupRetentionDays: Int
+        get() = prefs.getInt(META_BACKUP_RETENTION_DAYS, 30)
+        set(value) = prefs.edit().putInt(META_BACKUP_RETENTION_DAYS, value).apply()
+
+    var metadataBackupMaxMb: Int
+        get() = prefs.getInt(META_BACKUP_MAX_MB, 500)
+        set(value) = prefs.edit().putInt(META_BACKUP_MAX_MB, value).apply()
+
+    var preferXmpSidecarForRaw: Boolean
+        get() = prefs.getBoolean(META_PREFER_XMP_SIDECAR_RAW, true)
+        set(value) = prefs.edit().putBoolean(META_PREFER_XMP_SIDECAR_RAW, value).apply()
 }

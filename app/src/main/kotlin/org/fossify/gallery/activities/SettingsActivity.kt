@@ -110,6 +110,7 @@ class SettingsActivity : SimpleActivity() {
         setupImportFavorites()
         setupExportSettings()
         setupImportSettings()
+        setupMetaGallerySettings()
 
         arrayOf(
             binding.settingsColorCustomizationSectionLabel,
@@ -124,7 +125,8 @@ class SettingsActivity : SimpleActivity() {
             binding.settingsFileOperationsLabel,
             binding.settingsBottomActionsLabel,
             binding.settingsRecycleBinLabel,
-            binding.settingsMigratingLabel
+            binding.settingsMigratingLabel,
+            binding.settingsMetagalleryLabel
         ).forEach {
             it.setTextColor(getProperPrimaryColor())
         }
@@ -1151,6 +1153,46 @@ class SettingsActivity : SimpleActivity() {
         toast(if (configValues.size > 0) org.fossify.commons.R.string.settings_imported_successfully else org.fossify.commons.R.string.no_entries_for_importing)
         runOnUiThread {
             setupSettingItems()
+        }
+    }
+
+    private fun setupMetaGallerySettings() {
+        binding.settingsMetaShowTools.isChecked = config.showMetadataTools
+        binding.settingsMetaShowToolsHolder.setOnClickListener {
+            binding.settingsMetaShowTools.toggle()
+            config.showMetadataTools = binding.settingsMetaShowTools.isChecked
+        }
+
+        val updateBackupModeText = {
+            binding.settingsMetaBackupMode.text = when (config.metadataBackupMode) {
+                BACKUP_MODE_FULL_FILE -> getString(R.string.meta_backup_mode_full_file)
+                BACKUP_MODE_SAVE_COPY -> getString(R.string.meta_backup_mode_save_copy)
+                else -> getString(R.string.meta_backup_mode_meta_only)
+            }
+        }
+        updateBackupModeText()
+        binding.settingsMetaBackupModeHolder.setOnClickListener {
+            val items = arrayListOf(
+                RadioItem(BACKUP_MODE_METADATA_ONLY, getString(R.string.meta_backup_mode_meta_only)),
+                RadioItem(BACKUP_MODE_FULL_FILE, getString(R.string.meta_backup_mode_full_file)),
+                RadioItem(BACKUP_MODE_SAVE_COPY, getString(R.string.meta_backup_mode_save_copy))
+            )
+            RadioGroupDialog(this, items, config.metadataBackupMode) {
+                config.metadataBackupMode = it as Int
+                updateBackupModeText()
+            }
+        }
+
+        binding.settingsMetaKeepMtime.isChecked = config.keepMtimeOnNonTimeEdit
+        binding.settingsMetaKeepMtimeHolder.setOnClickListener {
+            binding.settingsMetaKeepMtime.toggle()
+            config.keepMtimeOnNonTimeEdit = binding.settingsMetaKeepMtime.isChecked
+        }
+
+        binding.settingsMetaOnlineMap.isChecked = config.enableOnlineMap
+        binding.settingsMetaOnlineMapHolder.setOnClickListener {
+            binding.settingsMetaOnlineMap.toggle()
+            config.enableOnlineMap = binding.settingsMetaOnlineMap.isChecked
         }
     }
 }

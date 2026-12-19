@@ -42,6 +42,36 @@
         android:title="@string/properties"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/menu_view_metadata"
+        android:icon="@drawable/ic_metadata_tools_vector"
+        android:title="@string/meta_view_metadata"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_edit_metadata"
+        android:icon="@drawable/ic_metadata_edit_vector"
+        android:title="@string/meta_edit_metadata"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/menu_smart_fix_metadata"
+        android:title="@string/meta_smart_fix"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_copy_metadata"
+        android:title="@string/meta_copy_metadata"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_paste_metadata"
+        android:title="@string/meta_paste_metadata"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_clean_metadata"
+        android:title="@string/meta_clear_metadata"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_share_clean_copy"
+        android:title="@string/meta_share_clean_copy"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/menu_rename"
         android:title="@string/rename"
         app:showAsAction="never" />
