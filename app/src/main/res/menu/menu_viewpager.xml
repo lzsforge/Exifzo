@@ -76,6 +76,10 @@
         android:title="@string/rename"
         app:showAsAction="never" />
     <item
+        android:id="@+id/menu_rename_by_date"
+        android:title="@string/meta_rename_by_date"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/menu_hide"
         android:icon="@drawable/ic_hide_vector"
         android:title="@string/hide"

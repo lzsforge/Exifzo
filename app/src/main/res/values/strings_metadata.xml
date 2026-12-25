@@ -20,6 +20,8 @@
     <string name="meta_batch_sync_file_time">Batch Sync File Time</string>
     <string name="meta_batch_smart_fix">Batch Smart Fix</string>
     <string name="meta_batch_clear_fields">Batch Clean Fields</string>
+    <string name="meta_rename_by_date">Rename by Date</string>
+    <string name="meta_batch_rename_by_date">Batch Rename by Date</string>
 
     <string name="meta_settings_section">Metadata &amp; Time</string>
     <string name="meta_setting_show_tools">Show Metadata Tools entry</string>

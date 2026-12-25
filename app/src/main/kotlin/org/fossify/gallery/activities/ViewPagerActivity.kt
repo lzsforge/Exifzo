@@ -299,6 +299,7 @@ class ViewPagerActivity : BaseViewerActivity(), ViewPager.OnPageChangeListener, 
                 findItem(R.id.menu_share).isVisible = visibleBottomActions and BOTTOM_ACTION_SHARE == 0
                 findItem(R.id.menu_edit).isVisible = visibleBottomActions and BOTTOM_ACTION_EDIT == 0 && !currentMedium.isSVG()
                 findItem(R.id.menu_rename).isVisible = visibleBottomActions and BOTTOM_ACTION_RENAME == 0 && !currentMedium.getIsInRecycleBin()
+                findItem(R.id.menu_rename_by_date)?.isVisible = !currentMedium.getIsInRecycleBin()
                 findItem(R.id.menu_rotate).isVisible = currentMedium.isImage() && visibleBottomActions and BOTTOM_ACTION_ROTATE == 0
                 findItem(R.id.menu_set_as).isVisible = visibleBottomActions and BOTTOM_ACTION_SET_AS == 0
                 findItem(R.id.menu_copy_to_clipboard).isVisible = currentMedium.isImage()
@@ -361,6 +362,7 @@ class ViewPagerActivity : BaseViewerActivity(), ViewPager.OnPageChangeListener, 
                 R.id.menu_share -> shareMediumPath(getCurrentPath())
                 R.id.menu_delete -> checkDeleteConfirmation()
                 R.id.menu_rename -> checkMediaManagementAndRename()
+                R.id.menu_rename_by_date -> openDateRename()
                 R.id.menu_print -> printFile()
                 R.id.menu_edit -> openEditor(getCurrentPath())
                 R.id.menu_properties -> showProperties()
@@ -1104,11 +1106,38 @@ class ViewPagerActivity : BaseViewerActivity(), ViewPager.OnPageChangeListener, 
         }
     }
 
+    private val dateRenameLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { res ->
+        if (res.resultCode == Activity.RESULT_OK) {
+            val newPath = res.data?.getStringExtra(org.fossify.gallery.metadata.ui.DateRenameActivity.EXTRA_RENAMED_FIRST_NEW_PATH)
+            if (!newPath.isNullOrEmpty()) {
+                mPath = newPath
+                getCurrentMedia().getOrNull(mPos)?.apply {
+                    path = newPath
+                    name = newPath.getFilenameFromPath()
+                }
+                updateActionbarTitle()
+            }
+            refreshViewPager()
+        }
+    }
+
+    private fun openDateRename() {
+        val path = getCurrentPath()
+        if (path.isEmpty()) return
+        val intent = Intent(this, org.fossify.gallery.metadata.ui.DateRenameActivity::class.java).apply {
+            putStringArrayListExtra(org.fossify.gallery.metadata.ui.DateRenameActivity.EXTRA_PATHS, arrayListOf(path))
+        }
+        dateRenameLauncher.launch(intent)
+    }
+
     private fun showMetadataQuickActionsMenu() {
         val items = arrayOf(
             getString(R.string.meta_view_metadata),
             getString(R.string.meta_edit_metadata),
             getString(R.string.meta_smart_fix),
+            getString(R.string.meta_rename_by_date),
             getString(R.string.meta_copy_metadata),
             getString(R.string.meta_paste_metadata),
             getString(R.string.meta_clear_metadata),
@@ -1121,10 +1150,11 @@ class ViewPagerActivity : BaseViewerActivity(), ViewPager.OnPageChangeListener, 
                     0 -> showMetadataViewer()
                     1 -> openMetadataEditor()
                     2 -> org.fossify.gallery.metadata.ui.MetadataUiKit.showSmartTimeFixDialog(this, lifecycleScope, getCurrentPath()) { refreshViewPager() }
-                    3 -> copyCurrentMetadata()
-                    4 -> org.fossify.gallery.metadata.ui.MetadataUiKit.showPasteMetadataDialog(this, lifecycleScope, getCurrentPath()) { refreshViewPager() }
-                    5 -> org.fossify.gallery.metadata.ui.MetadataUiKit.showPrivacyCleanDialog(this, lifecycleScope, getCurrentPath(), false) { refreshViewPager() }
-                    6 -> org.fossify.gallery.metadata.ui.MetadataUiKit.showPrivacyCleanDialog(this, lifecycleScope, getCurrentPath(), true)
+                    3 -> openDateRename()
+                    4 -> copyCurrentMetadata()
+                    5 -> org.fossify.gallery.metadata.ui.MetadataUiKit.showPasteMetadataDialog(this, lifecycleScope, getCurrentPath()) { refreshViewPager() }
+                    6 -> org.fossify.gallery.metadata.ui.MetadataUiKit.showPrivacyCleanDialog(this, lifecycleScope, getCurrentPath(), false) { refreshViewPager() }
+                    7 -> org.fossify.gallery.metadata.ui.MetadataUiKit.showPrivacyCleanDialog(this, lifecycleScope, getCurrentPath(), true)
                 }
             }
             .show()

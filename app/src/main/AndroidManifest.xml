@@ -308,6 +308,11 @@
             android:exported="false"
             android:label="@string/meta_batch_edit" />
         <activity
+            android:name=".metadata.ui.DateRenameActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="false"
+            android:label="@string/meta_rename_by_date" />
+        <activity
             android:name=".metadata.ui.MetadataToolsActivity"
             android:configChanges="orientation|screenSize"
             android:exported="false"

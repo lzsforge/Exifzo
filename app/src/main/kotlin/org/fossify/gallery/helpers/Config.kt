@@ -650,4 +650,20 @@ class Config(context: Context) : BaseConfig(context) {
     var preferXmpSidecarForRaw: Boolean
         get() = prefs.getBoolean(META_PREFER_XMP_SIDECAR_RAW, true)
         set(value) = prefs.edit().putBoolean(META_PREFER_XMP_SIDECAR_RAW, value).apply()
+
+    var dateRenamePresetId: String
+        get() = prefs.getString(META_DATE_RENAME_PRESET, "standard_default") ?: "standard_default"
+        set(value) = prefs.edit().putString(META_DATE_RENAME_PRESET, value).apply()
+
+    var dateRenameCustomPhotoPattern: String
+        get() = prefs.getString(META_DATE_RENAME_CUSTOM_PHOTO, "IMG_{yyyy}{MM}{dd}_{HH}{mm}{ss}") ?: "IMG_{yyyy}{MM}{dd}_{HH}{mm}{ss}"
+        set(value) = prefs.edit().putString(META_DATE_RENAME_CUSTOM_PHOTO, value).apply()
+
+    var dateRenameCustomVideoPattern: String
+        get() = prefs.getString(META_DATE_RENAME_CUSTOM_VIDEO, "video_{yyyy}{MM}{dd}_{HH}{mm}{ss}") ?: "video_{yyyy}{MM}{dd}_{HH}{mm}{ss}"
+        set(value) = prefs.edit().putString(META_DATE_RENAME_CUSTOM_VIDEO, value).apply()
+
+    var dateRenameLowercaseExt: Boolean
+        get() = prefs.getBoolean(META_DATE_RENAME_LOWERCASE_EXT, true)
+        set(value) = prefs.edit().putBoolean(META_DATE_RENAME_LOWERCASE_EXT, value).apply()
 }

@@ -20,6 +20,8 @@
     <string name="meta_batch_sync_file_time">批量同步文件时间</string>
     <string name="meta_batch_smart_fix">批量智能修复</string>
     <string name="meta_batch_clear_fields">批量清除指定信息</string>
+    <string name="meta_rename_by_date">按日期重命名</string>
+    <string name="meta_batch_rename_by_date">按日期批量重命名</string>
 
     <string name="meta_settings_section">元数据与智能时间</string>
     <string name="meta_setting_show_tools">显示“元数据工具”入口</string>

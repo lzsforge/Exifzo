@@ -250,6 +250,10 @@ const val META_TAP_PROPERTY_EDIT = "meta_tap_property_edit"
 const val META_BACKUP_RETENTION_DAYS = "meta_backup_retention_days"
 const val META_BACKUP_MAX_MB = "meta_backup_max_mb"
 const val META_PREFER_XMP_SIDECAR_RAW = "meta_prefer_xmp_sidecar_raw"
+const val META_DATE_RENAME_PRESET = "meta_date_rename_preset"
+const val META_DATE_RENAME_CUSTOM_PHOTO = "meta_date_rename_custom_photo"
+const val META_DATE_RENAME_CUSTOM_VIDEO = "meta_date_rename_custom_video"
+const val META_DATE_RENAME_LOWERCASE_EXT = "meta_date_rename_lowercase_ext"
 
 const val BACKUP_MODE_METADATA_ONLY = 0
 const val BACKUP_MODE_FULL_FILE = 1

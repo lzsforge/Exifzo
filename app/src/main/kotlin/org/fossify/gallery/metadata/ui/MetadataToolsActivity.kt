@@ -81,6 +81,29 @@ class MetadataToolsActivity : SimpleActivity() {
 
         addToolCard(
             body,
+            "按日期批量重命名（照片 / 视频）",
+            "按拍摄时间或文件时间将目录中的照片与视频规范重命名，默认支持 IMG_20250718_083837.jpg / video_20230903_095646.mp4 等多种常用及自定义格式，支持预览与一键撤销。"
+        ) {
+            val startPath = config.lastFilepickerPath.ifBlank { Environment.getExternalStorageDirectory().absolutePath }
+            FilePickerDialog(this, startPath, pickFile = false, showHidden = config.shouldShowHidden, showFAB = false, canAddShowHiddenButton = false) { pickedDir ->
+                config.lastFilepickerPath = pickedDir
+                val dir = File(pickedDir)
+                val files = dir.listFiles()?.filter { it.isFile && MetadataCapabilityRegistry.detectFormat(it) != org.fossify.gallery.metadata.core.MediaFormat.UNKNOWN }
+                    ?.sortedBy { it.name }
+                    ?.map { it.absolutePath }
+                    ?: emptyList()
+                if (files.isEmpty()) {
+                    Toast.makeText(this, "该目录下未发现可识别的媒体文件", Toast.LENGTH_SHORT).show()
+                } else {
+                    startActivity(Intent(this, DateRenameActivity::class.java).apply {
+                        putStringArrayListExtra(DateRenameActivity.EXTRA_PATHS, ArrayList(files))
+                    })
+                }
+            }
+        }
+
+        addToolCard(
+            body,
             "选择目录快速批量处理",
             "直接选取任意本地相册目录，对其中的照片和视频执行统一时间、时间偏移、位置写入或隐私脱敏。"
         ) {

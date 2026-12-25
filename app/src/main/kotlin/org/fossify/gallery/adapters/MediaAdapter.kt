@@ -190,6 +190,7 @@ class MediaAdapter(
             findItem(R.id.cab_rename).isVisible = !isInRecycleBin
             findItem(R.id.cab_add_to_favorites).isVisible = !isInRecycleBin
             findItem(R.id.cab_fix_date_taken).isVisible = !isInRecycleBin
+            findItem(R.id.cab_meta_batch_rename_by_date)?.isVisible = !isInRecycleBin
             findItem(R.id.cab_batch_metadata)?.isVisible = !isInRecycleBin
             findItem(R.id.cab_move_to).isVisible = !isInRecycleBin
             findItem(R.id.cab_open_with).isVisible = isOneItemSelected
@@ -230,6 +231,7 @@ class MediaAdapter(
             R.id.cab_select_all -> selectAll()
             R.id.cab_open_with -> openPath()
             R.id.cab_fix_date_taken -> fixDateTaken()
+            R.id.cab_meta_batch_rename_by_date -> launchDateRename()
             R.id.cab_meta_batch_edit -> launchBatchMetadata(org.fossify.gallery.metadata.batch.BatchOperationMode.UNIFIED_TIME)
             R.id.cab_meta_batch_edit_time -> launchBatchMetadata(org.fossify.gallery.metadata.batch.BatchOperationMode.UNIFIED_TIME)
             R.id.cab_meta_batch_time_offset -> launchBatchMetadata(org.fossify.gallery.metadata.batch.BatchOperationMode.TIME_OFFSET)
@@ -243,6 +245,16 @@ class MediaAdapter(
             R.id.cab_resize -> resize()
             R.id.cab_delete -> checkDeleteConfirmation()
         }
+    }
+
+    private fun launchDateRename() {
+        val paths = ArrayList(getSelectedItems().map { it.path })
+        if (paths.isEmpty()) return
+        val intent = android.content.Intent(activity, org.fossify.gallery.metadata.ui.DateRenameActivity::class.java).apply {
+            putStringArrayListExtra(org.fossify.gallery.metadata.ui.DateRenameActivity.EXTRA_PATHS, paths)
+        }
+        activity.startActivity(intent)
+        finishActMode()
     }
 
     private fun launchBatchMetadata(mode: org.fossify.gallery.metadata.batch.BatchOperationMode) {

@@ -28,6 +28,10 @@ class MetadataManager private constructor(private val appContext: Context) {
     private data class CachedEntry(val mtime: Long, val size: Long, val meta: MediaMetadata)
     private val cache = LruCache<String, CachedEntry>(120)
 
+    fun invalidateCache(path: String) {
+        cache.remove(path)
+    }
+
     suspend fun readMetadata(path: String, forceRefresh: Boolean = false): MediaMetadata = withContext(Dispatchers.IO) {
         val file = File(path)
         if (!file.exists()) return@withContext MediaMetadata(path = path, fileName = file.name)
