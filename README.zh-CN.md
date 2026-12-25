@@ -82,15 +82,16 @@
 
 ---
 
-## GitHub Actions 自动打包说明
+## GitHub Actions 自动打包与发布说明
 
 工作流 `.github/workflows/android-package.yml` **仅在推送代码或手动触发时运行**，不包含任何定时任务（`cron`）：
 
 - **推送到 `main` / `master` 分支（或手动触发 `workflow_dispatch`）**：
   - 自动运行单元测试（`:app:testFossDebugUnitTest`）并打包 FOSS Debug APK，上传为工作流产物 `metagallery-foss-debug-apk`。
-  - 若仓库已完整配置 4 个签名 Secrets，会同时编译、用 `apksigner` 校验并上传已签名的 `metagallery-foss-release-apk`；未配置时会自动跳过签名步骤，不会导致构建报错。
-- **推送版本标签（例如 `v1.0.0`）或在手动触发时勾选 `publish_release`**：
-  - 自动创建或更新 GitHub Release，并附带已签名的 Release APK（未配置签名时附带 Debug APK）。
+  - 若仓库已完整配置 4 个签名 Secrets，会同时编译、用 `apksigner` 校验并上传已签名的 `metagallery-foss-release-apk`。
+  - 自动发布对应的 **GitHub Release**（标签为 `v<VERSION_NAME>-b<构建号>`），并附带已签名的 Release APK（未配置签名时附带 Debug APK）。
+- **推送版本标签（例如 `v1.0.0`）**：
+  - 自动创建或更新对应版本号的 GitHub Release（`v1.0.0`）并附带最新 APK。
 
 ### 配置正式签名 Secrets（可选）
 如需在 GitHub Actions 中自动生成已签名 Release APK，请在仓库 **Settings → Secrets and variables → Actions** 中添加以下 4 个 Secret：

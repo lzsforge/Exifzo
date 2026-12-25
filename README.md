@@ -82,15 +82,16 @@ Built APKs are output to:
 
 ---
 
-## Automated Packaging (GitHub Actions)
+## Automated Packaging & Releases (GitHub Actions)
 
 The workflow `.github/workflows/android-package.yml` runs **only when you push code or manually trigger it** (no scheduled cron jobs):
 
 - **On every push to `main` / `master` (or manual `workflow_dispatch`)**:
   - Runs unit tests (`:app:testFossDebugUnitTest`) and builds the FOSS Debug APK, uploading it as the `metagallery-foss-debug-apk` workflow artifact.
-  - If all 4 optional release signing secrets are configured, also builds, verifies (`apksigner`), and uploads `metagallery-foss-release-apk`. If secrets are not configured, the signed release step is cleanly skipped without failing the run.
-- **On pushing a version tag (e.g. `v1.0.0`) or manually running with `publish_release = true`**:
-  - Automatically creates or updates a GitHub Release with the signed Release APK (or Debug APK if signing secrets are not set).
+  - If all 4 optional release signing secrets are configured, also builds, verifies (`apksigner`), and uploads `metagallery-foss-release-apk`.
+  - Automatically publishes a **GitHub Release** (`v<VERSION_NAME>-b<RUN_NUMBER>`) with the signed Release APK attached (or Debug APK when signing secrets are not yet configured).
+- **On pushing a version tag (e.g. `v1.0.0`)**:
+  - Automatically creates or updates the tagged GitHub Release (`v1.0.0`) with the built APK attached.
 
 ### Optional Release Signing Secrets
 To enable signed Release APKs in GitHub Actions, add these four secrets under **Settings → Secrets and variables → Actions**:

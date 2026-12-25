@@ -1,7 +1,16 @@
+import com.android.build.api.instrumentation.AsmClassVisitorFactory
+import com.android.build.api.instrumentation.ClassContext
+import com.android.build.api.instrumentation.ClassData
+import com.android.build.api.instrumentation.FramesComputationMode
+import com.android.build.api.instrumentation.InstrumentationParameters
+import com.android.build.api.instrumentation.InstrumentationScope
 import com.android.build.api.variant.FilterConfiguration
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.konan.properties.Properties
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.MethodVisitor
+import org.objectweb.asm.Opcodes
 import java.io.FileInputStream
 
 plugins {
@@ -163,6 +172,108 @@ if (abiSplits) {
                 output.outputFileName.set("gallery-$versionCode-foss${abiSuffix}-release${unsignedSuffix}.apk")
             }
         }
+    }
+}
+
+abstract class DisableFossifyModdedCheckVisitorFactory :
+    AsmClassVisitorFactory<InstrumentationParameters.None> {
+
+    override fun createClassVisitor(
+        classContext: ClassContext,
+        nextClassVisitor: ClassVisitor
+    ): ClassVisitor {
+        val className = classContext.currentClassData.className
+        return object : ClassVisitor(instrumentationContext.apiVersion.get(), nextClassVisitor) {
+            override fun visitMethod(
+                access: Int,
+                name: String,
+                descriptor: String,
+                signature: String?,
+                exceptions: Array<out String>?
+            ): MethodVisitor? {
+                val mv = super.visitMethod(access, name, descriptor, signature, exceptions) ?: return null
+
+                val isNoOpVoid =
+                    (className == "org.fossify.commons.extensions.ActivityKt" &&
+                        (name == "showModdedAppWarning" || name == "showSideloadingDialog")) ||
+                    (className == "org.fossify.commons.compose.extensions.ActivityExtensionsKt" &&
+                        name == "fakeVersionCheck")
+
+                val isReturnFalse =
+                    className == "org.fossify.commons.extensions.ActivityKt" &&
+                        (name == "checkAppSideloading" || name == "isAppSideloaded")
+
+                if (isNoOpVoid || isReturnFalse) {
+                    return object : MethodVisitor(api) {
+                        override fun visitEnd() {
+                            mv.visitCode()
+                            if (isReturnFalse) {
+                                mv.visitInsn(Opcodes.ICONST_0)
+                                mv.visitInsn(Opcodes.IRETURN)
+                                mv.visitMaxs(1, 4)
+                            } else {
+                                mv.visitInsn(Opcodes.RETURN)
+                                mv.visitMaxs(0, 4)
+                            }
+                            mv.visitEnd()
+                        }
+                    }
+                }
+
+                if (className == "org.fossify.commons.activities.BaseSimpleActivity" &&
+                    (name == "onCreate" || name == "startCustomizationActivity")
+                ) {
+                    return object : MethodVisitor(api, mv) {
+                        override fun visitMethodInsn(
+                            opcode: Int,
+                            owner: String?,
+                            methodName: String?,
+                            methodDescriptor: String?,
+                            isInterface: Boolean
+                        ) {
+                            val isPackageCheck =
+                                opcode == Opcodes.INVOKESTATIC &&
+                                    owner == "kotlin/text/StringsKt" &&
+                                    ((name == "onCreate" &&
+                                        methodName == "startsWith" &&
+                                        methodDescriptor == "(Ljava/lang/String;Ljava/lang/String;Z)Z") ||
+                                    (name == "startCustomizationActivity" &&
+                                        methodName == "contains" &&
+                                        methodDescriptor == "(Ljava/lang/CharSequence;Ljava/lang/CharSequence;Z)Z"))
+
+                            if (isPackageCheck) {
+                                super.visitInsn(Opcodes.POP)
+                                super.visitInsn(Opcodes.POP)
+                                super.visitInsn(Opcodes.POP)
+                                super.visitInsn(Opcodes.ICONST_1)
+                            } else {
+                                super.visitMethodInsn(opcode, owner, methodName, methodDescriptor, isInterface)
+                            }
+                        }
+                    }
+                }
+
+                return mv
+            }
+        }
+    }
+
+    override fun isInstrumentable(classData: ClassData): Boolean {
+        return classData.className == "org.fossify.commons.extensions.ActivityKt" ||
+            classData.className == "org.fossify.commons.activities.BaseSimpleActivity" ||
+            classData.className == "org.fossify.commons.compose.extensions.ActivityExtensionsKt"
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.instrumentation.transformClassesWith(
+            DisableFossifyModdedCheckVisitorFactory::class.java,
+            InstrumentationScope.ALL
+        ) {}
+        variant.instrumentation.setAsmFramesComputationMode(
+            FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS
+        )
     }
 }
 
